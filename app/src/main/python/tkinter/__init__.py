@@ -55,12 +55,21 @@ class Tk:
         self._closed = threading.Event()
         self._destroyed = False
         self._title = "Tkinter"
+        self._width, self._height = 340, 480
         self._bindings = {}
     def title(self, value=None):
         if value is None: return self._title
         self._title = str(value); self._window.set_title(self._title)
     def geometry(self, value=None):
-        return value
+        if value is None:
+            return f"{self._width}x{self._height}"
+        import re
+        match = re.match(r"^\\s*(\\d+)x(\\d+)", str(value))
+        if match:
+            self._width = max(220, int(match.group(1)))
+            self._height = max(180, int(match.group(2)))
+            self._window.geometry(self._width, self._height)
+        return f"{self._width}x{self._height}"
     def resizable(self, width=True, height=True): pass
     def configure(self, **kwargs): pass
     config = configure
@@ -94,8 +103,8 @@ class Tk:
     def lift(self): pass
     def focus_force(self): pass
     def winfo_exists(self): return not self._destroyed
-    def winfo_width(self): return 340
-    def winfo_height(self): return 480
+    def winfo_width(self): return self._width
+    def winfo_height(self): return self._height
     def winfo_children(self): return list(self._children)
     def register(self, func): return func
     def eval(self, script): raise TclError("Tcl interpreter is not available on Android")
