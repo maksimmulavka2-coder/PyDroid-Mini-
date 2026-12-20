@@ -14,11 +14,11 @@ def check_imports(*names):
         except (ImportError, ValueError, AttributeError):
             found = False
         rows.append(("OK  " if found else "MISS ") + name)
-    return "\\n".join(rows) if rows else "Передай имя модуля: pip check requests"
+    return "\n".join(rows) if rows else "Передай имя модуля: pip check requests"
 
 def list_installed():
     try:
         items = sorted({(d.metadata.get("Name") or d.name) + " " + d.version for d in importlib.metadata.distributions()}, key=str.lower)
-        return "\\n".join(items) if items else "Метаданные пакетов не найдены. Используй команду imports для проверки модулей."
+        return "\n".join(items) if items else "Метаданные пакетов не найдены. Используй команду imports для проверки модулей."
     except Exception as exc:
         return "Не удалось прочитать метаданные: " + str(exc)
