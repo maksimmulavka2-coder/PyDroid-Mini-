@@ -18,4 +18,5 @@ android {
     }
 }
 
-chaquopy { defaultConfig { pip { install("requests"); install("pillow") } } }
+// Keep the initial APK build independent of pip packages.
+// Python standard library includes urllib, json, pathlib, sqlite3, re, math, etc.
