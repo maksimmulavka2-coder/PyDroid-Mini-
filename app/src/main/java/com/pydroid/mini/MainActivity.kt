@@ -26,6 +26,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         scriptsDir = File(filesDir, "scripts").apply { mkdirs() }
         if (!Python.isStarted()) Python.start(AndroidPlatform(this))
+        WindowBridge.attach(this)
         seedExamples()
         buildUi()
         loadScript(currentFile)
@@ -58,6 +59,8 @@ class MainActivity : Activity() {
     private fun seedExamples() {
         val hello = File(scriptsDir, "hello.py")
         if (!hello.exists()) hello.writeText("print('Привет из PyDroid Mini!')\nfor i in range(1, 6):\n    print('Число:', i)\n")
+        val windows = File(scriptsDir, "windows_demo.py")
+        if (!windows.exists()) windows.writeText("import android_window as win\\n\\nw = win.Window(\\\"Моё окно\\\", width=300, height=220)\\nw.label(\\\"Привет из Python!\\\", id=\\\"msg\\\")\\nw.entry(\\\"Имя\\\", id=\\\"name\\\")\\nw.button(\\\"Поздороваться\\\", lambda: w.set_text(\\\"msg\\\", \\\"Привет, \\\" + w.get_text(\\\"name\\\")), id=\\\"hello\\\")\\nprint(\\\"Мини-окно создано\\\")\\n")
         val main = File(scriptsDir, "main.py")
         if (!main.exists()) main.writeText("print('Добро пожаловать в PyDroid Mini')\n")
     }
