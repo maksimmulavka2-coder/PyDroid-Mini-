@@ -18,4 +18,4 @@ android {
     }
 }
 
-chaquopy { defaultConfig { pip { } } }
+chaquopy { defaultConfig { pip { install("requests"); install("pillow") } } }
