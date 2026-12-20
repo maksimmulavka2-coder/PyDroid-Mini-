@@ -55,8 +55,8 @@ object WindowBridge {
             dialog.setContentView(outer)
             val screenWidth = a.resources.displayMetrics.widthPixels
             val screenHeight = a.resources.displayMetrics.heightPixels
-            val windowWidth = width.coerceIn(dp(220), (screenWidth - dp(24)).coerceAtLeast(dp(220)))
-            val windowHeight = height.coerceIn(dp(180), (screenHeight - dp(100)).coerceAtLeast(dp(180)))
+            val windowWidth = dp(width).coerceIn(dp(220), (screenWidth - dp(24)).coerceAtLeast(dp(220)))
+            val windowHeight = dp(height).coerceIn(dp(180), (screenHeight - dp(100)).coerceAtLeast(dp(180)))
             dialog.window?.apply { setBackgroundDrawableResource(android.R.color.transparent); setLayout(windowWidth, windowHeight); setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL); attributes = attributes.apply { this.y=dp(y).coerceAtMost((screenHeight - windowHeight).coerceAtLeast(0)) } }
             dialog.setOnDismissListener { dialogs.remove(id); roots.remove(id); titles.remove(id); views.keys.removeIf { it.startsWith("$id:") } }
             dialogs[id]=dialog; roots[id]=content; titles[id]=titleView
