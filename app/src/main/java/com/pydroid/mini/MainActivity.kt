@@ -386,10 +386,12 @@ class MainActivity : Activity() {
                 }
             }
             "pip" -> when (parts.getOrNull(1)) {
-                "list" -> "Bundled packages:\nrequests\nbeautifulsoup4\npillow\nnumpy\nsympy\npython-dateutil\n\nThese are bundled at APK build time."
-                "install" -> "Runtime pip install is not enabled in this build. To add a compatible package, it must be placed in app/requirements.txt and included in a new APK. Native packages such as pygame need Android-specific builds."
-                else -> "usage: pip list | pip install PACKAGE"
+                "list" -> try { Python.getInstance().getModule("package_manager").callAttr("list_installed").toString() } catch (e: Exception) { "Не удалось получить список: " + e.message }
+                "check" -> if (parts.size < 3) "usage: pip check MODULE" else try { Python.getInstance().getModule("package_manager").callAttr("check_imports", parts[2]).toString() } catch (e: Exception) { "Ошибка проверки: " + e.message }
+                "install" -> "Runtime pip install не включён: добавь совместимый пакет в app/requirements.txt и пересобери APK. Для нативных пакетов нужны Android wheels."
+                else -> "usage: pip list | pip check MODULE | pip install PACKAGE"
             }
+            "imports" -> try { Python.getInstance().getModule("package_manager").callAttr("check_imports", "requests", "bs4", "PIL", "numpy", "sympy", "dateutil", "rich", "colorama", "tabulate", "dotenv", "pytz", "qrcode").toString() } catch (e: Exception) { "Ошибка проверки импортов: " + e.message }
             "clear" -> { console.text = ""; status.text = "● terminal cleared"; return }
             else -> "command not found: " + parts[0] + "\\nType help."
         }
