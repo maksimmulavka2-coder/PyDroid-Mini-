@@ -110,7 +110,8 @@ object WindowBridge {
     @JvmStatic fun updateCanvas(id: Int, key: String, scene: String) { activity?.runOnUiThread {
         (views["$id:$key"] as? CanvasSurface)?.setScene(scene)
     } }
-\n    @JvmStatic fun setText(id: Int, key: String, value: String) { activity?.runOnUiThread {
+
+    @JvmStatic fun setText(id: Int, key: String, value: String) { activity?.runOnUiThread {
         when(val v=views["$id:$key"]) { is TextView -> v.text=value; is EditText -> v.setText(value) }
     } }
     @JvmStatic fun setLabelStyle(id: Int, key: String, color: Int, size: Float) { activity?.runOnUiThread {
@@ -136,7 +137,7 @@ object WindowBridge {
 
 
 private class CanvasSurface(context: android.content.Context, background: String) : View(context) {
-    private var scene = "{\\"items\\":[]}"
+    private var scene = "{\"items\":[]}"
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
     init { setBackgroundColor(parseColor(background, android.graphics.Color.WHITE)) }
     fun setScene(value: String) { scene = value; invalidate() }
