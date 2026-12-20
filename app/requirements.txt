@@ -1,0 +1,7 @@
+# Android-compatible Python packages bundled into PyDroid Mini.
+requests
+beautifulsoup4
+pillow
+numpy
+sympy
+python-dateutil
