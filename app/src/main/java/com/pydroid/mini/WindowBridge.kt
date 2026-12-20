@@ -107,6 +107,14 @@ object WindowBridge {
         val v=views["$id:$key"]
         return when(v) { is TextView -> v.text.toString(); is EditText -> v.text.toString(); else -> "" }
     }
+    @JvmStatic fun resizeWindow(id: Int, width: Int, height: Int) { activity?.runOnUiThread {
+        val a = activity ?: return@runOnUiThread
+        val screenWidth = a.resources.displayMetrics.widthPixels
+        val screenHeight = a.resources.displayMetrics.heightPixels
+        val w = dp(width).coerceIn(dp(220), (screenWidth - dp(24)).coerceAtLeast(dp(220)))
+        val h = dp(height).coerceIn(dp(180), (screenHeight - dp(100)).coerceAtLeast(dp(180)))
+        dialogs[id]?.window?.setLayout(w, h)
+    } }
     @JvmStatic fun setTitle(id: Int, value: String) { activity?.runOnUiThread { titles[id]?.text=value } }
     @JvmStatic fun closeWindow(id: Int) { activity?.runOnUiThread { dialogs[id]?.dismiss() } }
     @JvmStatic fun toast(value: String) { activity?.runOnUiThread { activity?.let { Toast.makeText(it,value,Toast.LENGTH_SHORT).show() } } }
