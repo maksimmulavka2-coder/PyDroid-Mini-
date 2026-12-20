@@ -62,7 +62,7 @@ def run_script(source, cancel_flag, log_path=None, timeout_seconds=120):
         sys.stdout, sys.stderr = old_stdout, old_stderr
     elapsed = time.monotonic() - started
     text = output.getvalue()
-    summary = "\\n[PROCESS " + final_status + " | " + format(elapsed, ".2f") + " s]"
+    summary = "\n[PROCESS " + final_status + " | " + format(elapsed, ".2f") + " s]"
     if log_path:
         try:
             with open(log_path, "w", encoding="utf-8") as log:
