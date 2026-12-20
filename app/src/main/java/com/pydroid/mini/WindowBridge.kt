@@ -98,7 +98,19 @@ object WindowBridge {
         val a=activity ?: return@runOnUiThread; val v=EditText(a).apply { this.hint=hint; setText(initial); textSize=14f; setSingleLine(true) }
         roots[id]?.addView(v); views["$id:$key"]=v
     } }
-    @JvmStatic fun setText(id: Int, key: String, value: String) { activity?.runOnUiThread {
+
+    @JvmStatic fun addCanvas(id: Int, key: String, width: Int, height: Int, background: String) { activity?.runOnUiThread {
+        val a = activity ?: return@runOnUiThread
+        val v = CanvasSurface(a, background)
+        roots[id]?.addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(height.coerceAtLeast(40))).apply {
+            bottomMargin = dp(6)
+        })
+        views["$id:$key"] = v
+    } }
+    @JvmStatic fun updateCanvas(id: Int, key: String, scene: String) { activity?.runOnUiThread {
+        (views["$id:$key"] as? CanvasSurface)?.setScene(scene)
+    } }
+\n    @JvmStatic fun setText(id: Int, key: String, value: String) { activity?.runOnUiThread {
         when(val v=views["$id:$key"]) { is TextView -> v.text=value; is EditText -> v.setText(value) }
     } }
     @JvmStatic fun setLabelStyle(id: Int, key: String, color: Int, size: Float) { activity?.runOnUiThread {
@@ -120,4 +132,73 @@ object WindowBridge {
     @JvmStatic fun closeWindow(id: Int) { activity?.runOnUiThread { dialogs[id]?.dismiss() } }
     @JvmStatic fun toast(value: String) { activity?.runOnUiThread { activity?.let { Toast.makeText(it,value,Toast.LENGTH_SHORT).show() } } }
     @JvmStatic fun alert(title: String, message: String) { activity?.runOnUiThread { activity?.let { android.app.AlertDialog.Builder(it).setTitle(title).setMessage(message).setPositiveButton("OK",null).show() } } }
+}
+
+
+private class CanvasSurface(context: android.content.Context, background: String) : View(context) {
+    private var scene = "{\\"items\\":[]}"
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    init { setBackgroundColor(parseColor(background, android.graphics.Color.WHITE)) }
+    fun setScene(value: String) { scene = value; invalidate() }
+    private fun parseColor(value: String?, fallback: Int): Int {
+        return try { if (value.isNullOrBlank()) fallback else android.graphics.Color.parseColor(value) }
+        catch (_: Exception) { fallback }
+    }
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        super.onDraw(canvas)
+        try {
+            val root = org.json.JSONObject(scene)
+            canvas.drawColor(parseColor(root.optString("background", "#FFFFFF"), android.graphics.Color.WHITE))
+            val items = root.optJSONArray("items") ?: return
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                val type = item.optString("type")
+                val coords = item.optJSONArray("coords") ?: continue
+                val opts = item.optJSONObject("options") ?: org.json.JSONObject()
+                val values = FloatArray(coords.length()) { coords.optDouble(it, 0.0).toFloat() }
+                val fill = parseColor(opts.optString("fill", ""), android.graphics.Color.TRANSPARENT)
+                val outline = parseColor(opts.optString("outline", opts.optString("fill", "#222222")), android.graphics.Color.DKGRAY)
+                val width = opts.optDouble("width", 2.0).toFloat().coerceAtLeast(1f)
+                paint.reset(); paint.isAntiAlias = true
+                when (type) {
+                    "line" -> {
+                        paint.style = android.graphics.Paint.Style.STROKE
+                        paint.color = parseColor(opts.optString("fill", "#222222"), android.graphics.Color.DKGRAY)
+                        paint.strokeWidth = width
+                        for (j in 0 until values.size - 2) canvas.drawLine(values[j], values[j+1], values[j+2], values[j+3], paint)
+                    }
+                    "rectangle", "oval" -> {
+                        if (values.size < 4) continue
+                        val rect = android.graphics.RectF(values[0], values[1], values[2], values[3])
+                        if (fill != android.graphics.Color.TRANSPARENT) {
+                            paint.style = android.graphics.Paint.Style.FILL; paint.color = fill
+                            if (type == "oval") canvas.drawOval(rect, paint) else canvas.drawRect(rect, paint)
+                        }
+                        if (opts.has("outline")) {
+                            paint.style = android.graphics.Paint.Style.STROKE; paint.color = outline; paint.strokeWidth = width
+                            if (type == "oval") canvas.drawOval(rect, paint) else canvas.drawRect(rect, paint)
+                        }
+                    }
+                    "polygon" -> {
+                        if (values.size < 6) continue
+                        val path = android.graphics.Path(); path.moveTo(values[0], values[1])
+                        var j = 2; while (j + 1 < values.size) { path.lineTo(values[j], values[j+1]); j += 2 }; path.close()
+                        if (fill != android.graphics.Color.TRANSPARENT) { paint.style=android.graphics.Paint.Style.FILL; paint.color=fill; canvas.drawPath(path,paint) }
+                        if (opts.has("outline")) { paint.style=android.graphics.Paint.Style.STROKE; paint.color=outline; paint.strokeWidth=width; canvas.drawPath(path,paint) }
+                    }
+                    "text" -> {
+                        if (values.size < 2) continue
+                        val text = opts.optString("text", "")
+                        paint.style = android.graphics.Paint.Style.FILL
+                        paint.color = parseColor(opts.optString("fill", "#222222"), android.graphics.Color.DKGRAY)
+                        paint.textSize = opts.optDouble("font_size", 16.0).toFloat()
+                        val anchor = opts.optString("anchor", "center")
+                        val tw = paint.measureText(text)
+                        val x = when(anchor) { "w", "nw", "sw" -> values[0]; "e", "ne", "se" -> values[0]-tw; else -> values[0]-tw/2f }
+                        canvas.drawText(text, x, values[1], paint)
+                    }
+                }
+            }
+        } catch (_: Exception) { }
+    }
 }
