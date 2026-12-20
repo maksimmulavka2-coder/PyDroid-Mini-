@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'com.pydroid.mini'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.pydroid.mini'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        python { version '3.11' }
+    }
+}
+
+chaquopy { defaultConfig { pip { } } }
