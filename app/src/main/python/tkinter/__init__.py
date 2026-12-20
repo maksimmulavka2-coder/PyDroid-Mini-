@@ -64,7 +64,7 @@ class Tk:
         if value is None:
             return f"{self._width}x{self._height}"
         import re
-        match = re.match(r"^\\s*(\\d+)x(\\d+)", str(value))
+        match = re.match(r"^\s*(\d+)x(\d+)", str(value))
         if match:
             self._width = max(220, int(match.group(1)))
             self._height = max(180, int(match.group(2)))
