@@ -1,0 +1,86 @@
+package com.pydroid.mini
+
+import android.app.Activity
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.*
+import com.chaquo.python.PyObject
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
+
+object WindowBridge {
+    private var activity: Activity? = null
+    private val dialogs = ConcurrentHashMap<Int, Dialog>()
+    private val roots = ConcurrentHashMap<Int, LinearLayout>()
+    private val titles = ConcurrentHashMap<Int, TextView>()
+    private val views = ConcurrentHashMap<String, View>()
+    private val ids = java.util.concurrent.atomic.AtomicInteger(1)
+
+    @JvmStatic fun attach(host: Activity) { activity = host }
+    private fun dp(v: Int): Int = ((activity?.resources?.displayMetrics?.density ?: 1f) * v).roundToInt()
+    private fun bg(color: Int, radius: Int): GradientDrawable = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat(); setStroke(dp(1), 0xFF46536A.toInt()) }
+
+    @JvmStatic fun createWindow(title: String, width: Int, height: Int, x: Int, y: Int): Int {
+        val a = activity ?: return -1
+        val id = ids.getAndIncrement()
+        a.runOnUiThread {
+            val dialog = Dialog(a)
+            val outer = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = bg(0xFF171D29.toInt(), 14); clipToOutline = true }
+            val titleBar = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(8), dp(8), dp(8)); setBackgroundColor(0xFF273449.toInt()) }
+            val titleView = TextView(a).apply { text = title; textSize = 15f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD }
+            titleBar.addView(titleView, LinearLayout.LayoutParams(0, dp(36), 1f))
+            val close = TextView(a).apply { text = "✕"; textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setPadding(dp(10), 0, dp(10), 0); setOnClickListener { closeWindow(id) } }
+            titleBar.addView(close)
+            outer.addView(titleBar)
+            val content = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(12)) }
+            outer.addView(content)
+            titleBar.setOnTouchListener(object : View.OnTouchListener {
+                var sx = 0f; var sy = 0f; var wx = 0; var wy = 0
+                override fun onTouch(v: View, e: MotionEvent): Boolean {
+                    val w = dialog.window ?: return false
+                    when (e.action) {
+                        MotionEvent.ACTION_DOWN -> { sx=e.rawX; sy=e.rawY; wx=w.attributes.x; wy=w.attributes.y; return true }
+                        MotionEvent.ACTION_MOVE -> { val p=w.attributes; p.x=wx+(e.rawX-sx).toInt(); p.y=wy+(e.rawY-sy).toInt(); w.attributes=p; return true }
+                    }; return true
+                }
+            })
+            dialog.setContentView(outer)
+            dialog.window?.apply { setBackgroundDrawableResource(android.R.color.transparent); setLayout(dp(width.coerceIn(220, 420)), WindowManager.LayoutParams.WRAP_CONTENT); setGravity(Gravity.TOP or Gravity.START); attributes = attributes.apply { this.x=dp(x); this.y=dp(y) } }
+            dialog.setOnDismissListener { dialogs.remove(id); roots.remove(id); titles.remove(id); views.keys.removeIf { it.startsWith("$id:") } }
+            dialogs[id]=dialog; roots[id]=content; titles[id]=titleView
+            dialog.show()
+            dialog.window?.setLayout(dp(width.coerceIn(220,420)), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        return id
+    }
+
+    @JvmStatic fun addLabel(id: Int, key: String, text: String) { activity?.runOnUiThread {
+        val a=activity ?: return@runOnUiThread; val v=TextView(a).apply { this.text=text; setTextColor(0xFFE8EDF5.toInt()); textSize=14f; setPadding(0, dp(5), 0, dp(5)) }
+        roots[id]?.addView(v); views["$id:$key"]=v
+    } }
+    @JvmStatic fun addButton(id: Int, key: String, text: String, callback: PyObject?) { activity?.runOnUiThread {
+        val a=activity ?: return@runOnUiThread; val v=Button(a).apply { this.text=text; isAllCaps=false; setOnClickListener { try { callback?.callAttr("__call__") } catch (_: Exception) { Toast.makeText(a, "Ошибка обработчика", Toast.LENGTH_SHORT).show() } } }
+        roots[id]?.addView(v); views["$id:$key"]=v
+    } }
+    @JvmStatic fun addEntry(id: Int, key: String, hint: String, initial: String) { activity?.runOnUiThread {
+        val a=activity ?: return@runOnUiThread; val v=EditText(a).apply { this.hint=hint; setText(initial); textSize=14f; setSingleLine(true) }
+        roots[id]?.addView(v); views["$id:$key"]=v
+    } }
+    @JvmStatic fun setText(id: Int, key: String, value: String) { activity?.runOnUiThread {
+        when(val v=views["$id:$key"]) { is TextView -> v.text=value; is EditText -> v.setText(value) }
+    } }
+    @JvmStatic fun getText(id: Int, key: String): String {
+        val v=views["$id:$key"]
+        return when(v) { is TextView -> v.text.toString(); is EditText -> v.text.toString(); else -> "" }
+    }
+    @JvmStatic fun setTitle(id: Int, value: String) { activity?.runOnUiThread { titles[id]?.text=value } }
+    @JvmStatic fun closeWindow(id: Int) { activity?.runOnUiThread { dialogs[id]?.dismiss() } }
+    @JvmStatic fun toast(value: String) { activity?.runOnUiThread { activity?.let { Toast.makeText(it,value,Toast.LENGTH_SHORT).show() } } }
+    @JvmStatic fun alert(title: String, message: String) { activity?.runOnUiThread { activity?.let { android.app.AlertDialog.Builder(it).setTitle(title).setMessage(message).setPositiveButton("OK",null).show() } } }
+}
