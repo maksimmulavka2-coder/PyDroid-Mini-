@@ -52,11 +52,11 @@ def run_script(source, cancel_flag, log_path=None, timeout_seconds=120):
         exec(compile(source, "<editor>", "exec"), namespace, namespace)
     except StopRequested as exc:
         final_status = "STOPPED"
-        output.write("\\n" + str(exc) + "\\n")
+        output.write("\n" + str(exc) + "\n")
     except BaseException:
         final_status = "ERROR"
         error_text = traceback.format_exc()
-        output.write("\\n" + error_text)
+        output.write("\n" + error_text)
     finally:
         sys.settrace(old_trace)
         sys.stdout, sys.stderr = old_stdout, old_stderr
@@ -67,7 +67,7 @@ def run_script(source, cancel_flag, log_path=None, timeout_seconds=120):
         try:
             with open(log_path, "w", encoding="utf-8") as log:
                 log.write(text)
-                log.write(summary + "\\n")
+                log.write(summary + "\n")
         except Exception:
             pass
     return text + summary
