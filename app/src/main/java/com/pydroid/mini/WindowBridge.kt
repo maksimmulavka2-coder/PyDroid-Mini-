@@ -31,14 +31,14 @@ object WindowBridge {
         val id = ids.getAndIncrement()
         a.runOnUiThread {
             val dialog = Dialog(a)
-            val outer = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = bg(0xFF171D29.toInt(), 14); clipToOutline = true }
-            val titleBar = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(8), dp(8), dp(8)); setBackgroundColor(0xFF273449.toInt()) }
-            val titleView = TextView(a).apply { text = title; textSize = 15f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD }
-            titleBar.addView(titleView, LinearLayout.LayoutParams(0, dp(36), 1f))
+            val outer = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = bg(0xFF10090D.toInt(), 14); clipToOutline = true }
+            val titleBar = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(8), dp(8), dp(8)); setBackgroundColor(0xFF281018.toInt()) }
+            val titleView = TextView(a).apply { text = title; textSize = 14f; setTextColor(0xFFFFDCE2.toInt()); typeface = Typeface.DEFAULT_BOLD }
+            titleBar.addView(titleView, LinearLayout.LayoutParams(0, dp(34), 1f))
             val close = TextView(a).apply { text = "✕"; textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setPadding(dp(10), 0, dp(10), 0); setOnClickListener { closeWindow(id) } }
             titleBar.addView(close)
             outer.addView(titleBar)
-            val content = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(12)) }
+            val content = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(10)) }
             outer.addView(content)
             titleBar.setOnTouchListener(object : View.OnTouchListener {
                 var sx = 0f; var sy = 0f; var wx = 0; var wy = 0
@@ -51,7 +51,7 @@ object WindowBridge {
                 }
             })
             dialog.setContentView(outer)
-            dialog.window?.apply { setBackgroundDrawableResource(android.R.color.transparent); setLayout(dp(width.coerceIn(220, 420)), WindowManager.LayoutParams.WRAP_CONTENT); setGravity(Gravity.TOP or Gravity.START); attributes = attributes.apply { this.x=dp(x); this.y=dp(y) } }
+            dialog.window?.apply { setBackgroundDrawableResource(android.R.color.transparent); setLayout(dp(width.coerceIn(220, 420)), WindowManager.LayoutParams.WRAP_CONTENT); setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL); attributes = attributes.apply { this.y=dp(y) } }
             dialog.setOnDismissListener { dialogs.remove(id); roots.remove(id); titles.remove(id); views.keys.removeIf { it.startsWith("$id:") } }
             dialogs[id]=dialog; roots[id]=content; titles[id]=titleView
             dialog.show()
@@ -61,7 +61,8 @@ object WindowBridge {
     }
 
     @JvmStatic fun addLabel(id: Int, key: String, text: String) { activity?.runOnUiThread {
-        val a=activity ?: return@runOnUiThread; val v=TextView(a).apply { this.text=text; setTextColor(0xFFE8EDF5.toInt()); textSize=14f; setPadding(0, dp(5), 0, dp(5)) }
+        val a=activity ?: return@runOnUiThread
+        val v=TextView(a).apply { this.text=text; setTextColor(0xFFFFD9DF.toInt()); textSize=10f; typeface=Typeface.MONOSPACE; setPadding(0, dp(5), 0, dp(5)); setLineSpacing(0f, 0.88f) }
         roots[id]?.addView(v); views["$id:$key"]=v
     } }
     @JvmStatic fun addButton(id: Int, key: String, text: String, callback: PyObject?) { activity?.runOnUiThread {
@@ -74,6 +75,9 @@ object WindowBridge {
     } }
     @JvmStatic fun setText(id: Int, key: String, value: String) { activity?.runOnUiThread {
         when(val v=views["$id:$key"]) { is TextView -> v.text=value; is EditText -> v.setText(value) }
+    } }
+    @JvmStatic fun setLabelStyle(id: Int, key: String, color: Int, size: Float) { activity?.runOnUiThread {
+        (views["$id:$key"] as? TextView)?.apply { setTextColor(color); textSize=size; typeface=Typeface.MONOSPACE }
     } }
     @JvmStatic fun getText(id: Int, key: String): String {
         val v=views["$id:$key"]
