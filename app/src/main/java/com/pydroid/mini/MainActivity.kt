@@ -330,8 +330,9 @@ class MainActivity : Activity() {
                 val result = Python.getInstance().getModule("runner").callAttr("run_script", code, flag, logFile.absolutePath, 120).toString()
                 val state = when {
                     result.contains("[PROCESS ERROR") -> "● ERROR — код завершился с ошибкой"
-                    result.contains("[PROCESS STOPPED") -> "● STOPPED — выполнение остановлено"
-                    else -> "● STOPPED — выполнение завершено"
+                    result.contains("[PROCESS STOPPED") -> "● STOPPED — остановлено или превышен таймаут"
+                    result.contains("[PROCESS SUCCESS") -> "● SUCCESS — выполнение завершено"
+                    else -> "● ERROR — неизвестное состояние"
                 }
                 runOnUiThread { isRunning = false; console.text = result; status.text = state; status.setTextColor(if (state.contains("ERROR")) Color.RED else green) }
             } catch (e: Exception) {
