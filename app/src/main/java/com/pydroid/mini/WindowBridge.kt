@@ -38,8 +38,10 @@ object WindowBridge {
             val close = TextView(a).apply { text = "✕"; textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setPadding(dp(10), 0, dp(10), 0); setOnClickListener { closeWindow(id) } }
             titleBar.addView(close)
             outer.addView(titleBar)
+            val scroll = ScrollView(a).apply { isFillViewport = true; overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS }
             val content = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(10)) }
-            outer.addView(content)
+            scroll.addView(content, ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT))
+            outer.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             titleBar.setOnTouchListener(object : View.OnTouchListener {
                 var sx = 0f; var sy = 0f; var wx = 0; var wy = 0
                 override fun onTouch(v: View, e: MotionEvent): Boolean {
@@ -51,11 +53,15 @@ object WindowBridge {
                 }
             })
             dialog.setContentView(outer)
-            dialog.window?.apply { setBackgroundDrawableResource(android.R.color.transparent); setLayout(dp(width.coerceIn(220, 420)), WindowManager.LayoutParams.WRAP_CONTENT); setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL); attributes = attributes.apply { this.y=dp(y) } }
+            val screenWidth = a.resources.displayMetrics.widthPixels
+            val screenHeight = a.resources.displayMetrics.heightPixels
+            val windowWidth = width.coerceIn(dp(220), (screenWidth - dp(24)).coerceAtLeast(dp(220)))
+            val windowHeight = height.coerceIn(dp(180), (screenHeight - dp(100)).coerceAtLeast(dp(180)))
+            dialog.window?.apply { setBackgroundDrawableResource(android.R.color.transparent); setLayout(windowWidth, windowHeight); setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL); attributes = attributes.apply { this.y=dp(y).coerceAtMost((screenHeight - windowHeight).coerceAtLeast(0)) } }
             dialog.setOnDismissListener { dialogs.remove(id); roots.remove(id); titles.remove(id); views.keys.removeIf { it.startsWith("$id:") } }
             dialogs[id]=dialog; roots[id]=content; titles[id]=titleView
             dialog.show()
-            dialog.window?.setLayout(dp(width.coerceIn(220,420)), WindowManager.LayoutParams.WRAP_CONTENT)
+            dialog.window?.setLayout(windowWidth, windowHeight)
         }
         return id
     }
