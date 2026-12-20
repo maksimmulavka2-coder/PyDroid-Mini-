@@ -167,7 +167,7 @@ class MainActivity : Activity() {
         toolButton("Файлы", panel2) { showFiles() }
         toolButton("Сохранить", panel2) { saveScript(); toast("Файл сохранён") }
         toolButton("▶ Запуск", 0xFF236B58.toInt()) { runScript() }
-        toolButton("■ Стоп", 0xFF713B48.toInt(), 0.85f) { cancelFlag.set(true); status.text = "Остановка…" }
+        toolButton("■ Стоп", 0xFF713B48.toInt(), 0.85f) { if (isRunning) { cancelFlag.set(true); status.text = "● STOPPING — запрос остановки"; } else toast("Сейчас нет выполняющегося скрипта") }
         root.addView(toolbar)
 
         val editorHeader = LinearLayout(this).apply {
