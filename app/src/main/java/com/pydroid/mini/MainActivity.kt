@@ -315,23 +315,49 @@ class MainActivity : Activity() {
     }
 
     private fun runScript() {
+        if (isRunning) { toast("Скрипт уже выполняется"); return }
         saveScript()
         cancelFlag = AtomicBoolean(false)
         val flag = cancelFlag
         val code = editor.text.toString()
-        status.text = "● Выполняется…"
+        isRunning = true
+        status.text = "● RUNNING — выполняется"
         status.setTextColor(accent)
         console.text = "Запуск Python…"
+        logFile.writeText("PyDroid Mini execution log")
         executor.execute {
             try {
-                val result = Python.getInstance().getModule("runner").callAttr("run_script", code, flag).toString()
-                runOnUiThread { console.text = result; status.text = "● Выполнение завершено"; status.setTextColor(green) }
+                val result = Python.getInstance().getModule("runner").callAttr("run_script", code, flag, logFile.absolutePath, 120).toString()
+                val state = when {
+                    result.contains("[PROCESS ERROR") -> "● ERROR — код завершился с ошибкой"
+                    result.contains("[PROCESS STOPPED") -> "● STOPPED — выполнение остановлено"
+                    else -> "● STOPPED — выполнение завершено"
+                }
+                runOnUiThread { isRunning = false; console.text = result; status.text = state; status.setTextColor(if (state.contains("ERROR")) Color.RED else green) }
             } catch (e: Exception) {
-                runOnUiThread { console.text = "Ошибка запуска: ${e.message}"; status.text = "● Ошибка"; status.setTextColor(Color.RED) }
+                logFile.appendText("\nANDROID / CHAQUOPY ERROR\n" + android.util.Log.getStackTraceString(e))
+                runOnUiThread { isRunning = false; console.text = "Ошибка запуска. Открой «Лог» для полного traceback.\n" + (e.message ?: e.javaClass.simpleName); status.text = "● ERROR — ошибка запуска"; status.setTextColor(Color.RED) }
             }
         }
     }
 
+    private fun showFullLog() {
+        val content = if (logFile.exists()) logFile.readText() else "Лог пока пуст."
+        val view = TextView(this).apply { text = content; textSize = 12f; typeface = Typeface.MONOSPACE; setTextIsSelectable(true); setPadding(dp(12), dp(12), dp(12), dp(12)) }
+        val scroll = ScrollView(this).apply { addView(view) }
+        AlertDialog.Builder(this).setTitle("Полный лог выполнения").setView(scroll).setPositiveButton("Закрыть", null).setNeutralButton("Копировать") { _, _ -> copyText(content, "Лог PyDroid Mini") }.show()
+    }
+
+    private fun copyLogToClipboard() {
+        val content = if (logFile.exists()) logFile.readText() else console.text.toString()
+        copyText(if (content.isBlank()) console.text.toString() else content, "Лог PyDroid Mini")
+    }
+
+    private fun copyText(value: String, label: String) {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, value))
+        toast("Скопировано в буфер обмена")
+    }
 
     private fun runTerminalCommand(command: String) {
         if (command.isBlank()) return
