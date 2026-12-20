@@ -1,53 +1,95 @@
-"""Crimson Eye — animated ASCII eye in a movable in-app mini-window.
-Run this file in PyDroid Mini, then press Stop to end the animation.
+# -*- coding: utf-8 -*-
 """
+CRIMSON EYE — PyDroid Mini edition.
+Uses PyDroid Mini's native Android mini-window bridge.
+No Tkinter, no external packages.
+
+Open this file in PyDroid Mini and press Run.
+Press Stop in the main app to end the animation.
+"""
+
 import math
 import time
 import android_window as win
 
 WIDTH = 38
 HEIGHT = 15
-window = win.Window("Eye - Crimson", width=340, height=300, x=20, y=100)
-window.label("INITIALIZING...", id="eye")
-window.label("CRIMSON // LIVE ASCII RENDER", id="caption")
+FRAME_DELAY = 0.12
+
+# Create a REAL PyDroid Mini floating window, not a desktop Tkinter window.
+window = win.Window("CRIMSON EYE // LIVE", width=380, height=350, x=18, y=90)
+window.label("CONNECTING TO EYE CORE...", id="header")
+window.label(" ", id="eye")
+window.label("TRACKING: ACTIVE  |  SIGNAL: STABLE", id="footer")
+
+# Native bridge styling: each line is a TextView inside the Android mini-window.
 try:
-    win.WindowBridge.setLabelStyle(window._id, "eye", 0xFFFF5268, 8.0)
+    win.WindowBridge.setLabelStyle(window._id, "header", 0xFFFF6478, 10.0)
+    win.WindowBridge.setLabelStyle(window._id, "eye", 0xFFFFA0A8, 8.0)
+    win.WindowBridge.setLabelStyle(window._id, "footer", 0xFFDB4658, 9.0)
 except Exception:
     pass
 
-chars = " .,:;irsXA253hMHGS#9B&@"
+SHADE = " .,:;irsXA253hMHGS#9B&@"
 
 def render(frame):
     rows = []
-    gaze = math.sin(frame * 0.11) * 0.22
-    blink = 0.18 if frame % 95 in range(0, 5) else 1.0
+    gaze_x = math.sin(frame * 0.055) * 0.18
+    gaze_y = math.sin(frame * 0.037) * 0.045
+
+    phase = frame % 105
+    if phase < 5:
+        opening = 0.16 + phase * 0.16
+    elif phase > 99:
+        opening = 0.80 - (phase - 99) * 0.16
+    else:
+        opening = 1.0
+
     for y in range(HEIGHT):
-        row = []
+        line = []
         for x in range(WIDTH):
-            nx = (x - (WIDTH - 1) / 2) / 15.0
-            ny = (y - (HEIGHT - 1) / 2) / 6.0
-            eye_shape = (nx * nx) / 1.0 + (ny * ny) / (0.52 * blink + 0.001)
-            iris_x = nx - gaze
-            iris = (iris_x * iris_x) / 0.30 + (ny * ny) / 0.48
-            pupil = (iris_x * iris_x) / 0.075 + (ny * ny) / 0.19
-            if eye_shape > 1.22:
+            nx = (x - (WIDTH - 1) / 2.0) / 17.0
+            ny = (y - (HEIGHT - 1) / 2.0) / 6.4
+            eye_metric = nx * nx + (ny * ny) / max(0.08, 0.43 * opening)
+            if eye_metric > 1.0:
+                line.append(" ")
+                continue
+
+            ix = nx - gaze_x
+            iy = ny - gaze_y
+            radius = math.sqrt((ix / 0.57) ** 2 + (iy / 0.77) ** 2)
+
+            if radius < 0.29:
                 ch = " "
-            elif pupil < 1:
-                ch = " "
-            elif iris < 1:
-                ring = abs(iris - 0.58)
-                ch = "@" if ring < 0.09 else ("#" if ring < 0.22 else "9")
+            elif radius < 0.66:
+                angle = math.atan2(iy, ix)
+                fibre = abs(math.sin(angle * 23 + frame * 0.025))
+                if radius > 0.57:
+                    ch = "@" if fibre > 0.45 else "#"
+                else:
+                    ch = "9" if fibre > 0.65 else "S"
+            elif radius < 0.82:
+                ch = "X" if (x + y + frame // 3) % 3 else "A"
             else:
-                edge = abs(eye_shape - 0.94)
-                ch = "@" if edge < 0.08 else ("#" if edge < 0.2 else chars[int((x * 7 + y * 3 + frame) % len(chars))])
-            row.append(ch)
-        rows.append("".join(row))
-    # Add a compact red digital status line under the eye.
-    rows.append("  [ CRIMSON EYE ]  TRACKING: ACTIVE")
+                edge = abs(eye_metric - 0.91)
+                if edge < 0.055:
+                    ch = "@"
+                elif edge < 0.13:
+                    ch = "#"
+                else:
+                    ch = SHADE[(x * 5 + y * 11 + frame // 2) % len(SHADE)]
+
+            if (ix + 0.19) ** 2 + (iy + 0.19) ** 2 < 0.012:
+                ch = "o"
+            if (ix - 0.20) ** 2 + (iy - 0.17) ** 2 < 0.004:
+                ch = "."
+            line.append(ch)
+        rows.append("".join(line))
     return "\n".join(rows)
 
 frame = 0
 while True:
     window.set_text("eye", render(frame))
+    window.set_text("footer", "TRACKING: ACTIVE  |  FRAME: {:05d}".format(frame))
     frame += 1
-    time.sleep(0.16)
+    time.sleep(FRAME_DELAY)
