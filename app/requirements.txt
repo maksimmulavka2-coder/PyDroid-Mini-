@@ -1,7 +1,16 @@
 # Android-compatible Python packages bundled into PyDroid Mini.
+# These are installed into the APK during the GitHub Actions build.
 requests
 beautifulsoup4
 pillow
 numpy
 sympy
 python-dateutil
+rich
+colorama
+tabulate
+python-dotenv
+pytz
+qrcode
+packaging
+six
