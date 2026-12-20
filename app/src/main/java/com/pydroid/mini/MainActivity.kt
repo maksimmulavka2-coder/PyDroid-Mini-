@@ -228,7 +228,7 @@ class MainActivity : Activity() {
             setTextColor(textMain)
             textSize = 12f
             typeface = Typeface.MONOSPACE
-            singleLine = true
+            setSingleLine(true)
             setPadding(dp(8), 0, dp(8), 0)
             background = rounded(panel, 6, 0xFF25452C.toInt())
         }
