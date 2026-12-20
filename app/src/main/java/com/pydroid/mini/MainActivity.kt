@@ -61,13 +61,13 @@ class MainActivity : Activity() {
         return super.dispatchTouchEvent(ev)
     }
 
-    private val bg = Color.rgb(11, 15, 24)
-    private val panel = Color.rgb(20, 27, 40)
-    private val panel2 = Color.rgb(27, 37, 54)
-    private val textMain = Color.rgb(239, 244, 252)
-    private val textMuted = Color.rgb(143, 158, 181)
-    private val accent = Color.rgb(91, 151, 255)
-    private val green = Color.rgb(73, 203, 157)
+    private val bg = Color.rgb(8, 12, 10)
+    private val panel = Color.rgb(13, 19, 16)
+    private val panel2 = Color.rgb(20, 30, 24)
+    private val textMain = Color.rgb(220, 245, 224)
+    private val textMuted = Color.rgb(120, 160, 128)
+    private val accent = Color.rgb(80, 220, 115)
+    private val green = Color.rgb(80, 220, 115)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -104,18 +104,18 @@ class MainActivity : Activity() {
 
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val brandMark = TextView(this).apply {
-            text = "Py"; textSize = 19f; typeface = Typeface.DEFAULT_BOLD
+            text = ">_"; textSize = 19f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); gravity = Gravity.CENTER
-            background = rounded(accent, 12); width = dp(42); height = dp(42)
+            background = rounded(0xFF15351D.toInt(), 8); width = dp(42); height = dp(42)
         }
         top.addView(brandMark)
         val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(11), 0, 0, 0) }
-        brandText.addView(label("PyDroid Mini", 21f, textMain, true))
-        brandText.addView(label("PYTHON WORKSPACE", 10f, textMuted, true))
+        brandText.addView(label("pydroid-mini", 20f, textMain, true))
+        brandText.addView(label("ANDROID PYTHON TERMINAL", 10f, textMuted, true))
         top.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val version = TextView(this).apply {
-            text = "Python 3.11"; textSize = 10f; setTextColor(green)
-            setPadding(dp(9), dp(7), dp(9), dp(7)); background = rounded(0xFF15352F.toInt(), 20)
+            text = "python 3.11"; textSize = 10f; setTextColor(green)
+            setPadding(dp(9), dp(7), dp(9), dp(7)); background = rounded(0xFF102417.toInt(), 7)
         }
         top.addView(version)
         val mouseButton = TextView(this).apply {
@@ -139,7 +139,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(18), 0, dp(10))
         }
-        fileRow.addView(label("ФАЙЛ ПРОЕКТА", 10f, textMuted, true))
+        fileRow.addView(label("WORKDIR  ~/scripts", 10f, textMuted, true))
         fileLabel = label(currentFile, 13f, textMain, true).apply { gravity = Gravity.END }
         fileRow.addView(fileLabel, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(fileRow)
@@ -168,18 +168,18 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(2), dp(16), dp(2), dp(8))
         }
-        editorHeader.addView(label("РЕДАКТОР", 10f, textMuted, true))
+        editorHeader.addView(label("main.py  |  editor", 10f, textMuted, true))
         editorHeader.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         editorHeader.addView(label("Python", 10f, accent, true))
         root.addView(editorHeader)
 
         editor = EditText(this).apply {
             setTextColor(0xFFE6EDF7.toInt()); setHintTextColor(0xFF697991.toInt())
-            hint = "# Напиши свой Python-код"
+            hint = "#!/usr/bin/env python3\n# write your code here"
             textSize = 14f; typeface = Typeface.MONOSPACE
             gravity = Gravity.TOP or Gravity.START
             setPadding(dp(14), dp(14), dp(14), dp(14))
-            background = rounded(panel, 14, 0xFF28364B.toInt())
+            background = rounded(panel, 6, 0xFF25452C.toInt())
             setHorizontallyScrolling(true)
             setSingleLine(false)
             includeFontPadding = false
@@ -190,7 +190,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(2), dp(14), dp(2), dp(7))
         }
-        consoleHeader.addView(label("КОНСОЛЬ", 10f, textMuted, true))
+        consoleHeader.addView(label("TERMINAL  —  stdout / stderr", 10f, textMuted, true))
         consoleHeader.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         val clear = TextView(this).apply {
             text = "Очистить"; textSize = 11f; setTextColor(accent)
@@ -201,18 +201,59 @@ class MainActivity : Activity() {
         root.addView(consoleHeader)
 
         val consoleCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; background = rounded(0xFF080C13.toInt(), 14, 0xFF202B3D.toInt())
+            orientation = LinearLayout.VERTICAL; background = rounded(0xFF050806.toInt(), 6, 0xFF25452C.toInt())
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
         status = label("● Готов к запуску", 11f, green, true)
         consoleCard.addView(status)
-        console = label("Вывод появится здесь после запуска.", 12f, 0xFFB8C5D8.toInt()).apply {
+        console = label("$ python main.py\nReady. Type help below.", 12f, 0xFF8EE99A.toInt()).apply {
             typeface = Typeface.MONOSPACE; setPadding(0, dp(7), 0, 0); maxLines = 5
         }
         consoleCard.addView(console)
+
         root.addView(consoleCard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(112)))
 
-        root.addView(label("Локальный Python • Файлы хранятся на устройстве", 10f, 0xFF63728A.toInt()).apply {
+        val commandRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, 0)
+        }
+        commandRow.addView(label("$", 16f, green, true).apply {
+            typeface = Typeface.MONOSPACE
+            setPadding(dp(4), 0, dp(8), 0)
+        })
+        val commandInput = EditText(this).apply {
+            hint = "help | ls | python main.py | pip list"
+            setHintTextColor(0xFF66806B.toInt())
+            setTextColor(textMain)
+            textSize = 12f
+            typeface = Typeface.MONOSPACE
+            singleLine = true
+            setPadding(dp(8), 0, dp(8), 0)
+            background = rounded(panel, 6, 0xFF25452C.toInt())
+        }
+        commandRow.addView(commandInput, LinearLayout.LayoutParams(0, dp(44), 1f))
+        val runCommand = TextView(this).apply {
+            text = "RUN"
+            gravity = Gravity.CENTER
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.BLACK)
+            setPadding(dp(12), 0, dp(12), 0)
+            background = rounded(green, 6)
+            setOnClickListener {
+                val command = commandInput.text.toString().trim()
+                commandInput.text.clear()
+                runTerminalCommand(command)
+            }
+        }
+        val commandLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44))
+        commandLp.marginStart = dp(6)
+        commandRow.addView(runCommand, commandLp)
+        root.addView(commandRow)
+
+
+        root.addView(label("LOCAL ANDROID PYTHON  •  ~/scripts", 10f, 0xFF63728A.toInt()).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(9), 0, 0)
         })
         setContentView(root)
@@ -279,6 +320,46 @@ class MainActivity : Activity() {
                 runOnUiThread { console.text = "Ошибка запуска: ${e.message}"; status.text = "● Ошибка"; status.setTextColor(Color.RED) }
             }
         }
+    }
+
+
+    private fun runTerminalCommand(command: String) {
+        if (command.isBlank()) return
+        val parts = command.split(Regex("\\s+"))
+        val output = when (parts[0]) {
+            "help" -> "Commands:\\n  help             show this help\\n  pwd              show working folder\\n  ls               list scripts\\n  cat FILE         read a script\\n  python FILE.py   run a script\\n  pip list         bundled Python packages\\n  pip install NAME package availability"
+            "pwd" -> scriptsDir.absolutePath
+            "ls" -> scriptsDir.listFiles()?.filter { it.isFile }?.joinToString("\\n") { it.name } ?: "(empty)"
+            "cat" -> {
+                if (parts.size < 2) "usage: cat FILE"
+                else {
+                    val file = File(scriptsDir, parts[1]).canonicalFile
+                    if (file.parentFile == scriptsDir.canonicalFile && file.exists() && file.isFile) file.readText()
+                    else "cat: file not found"
+                }
+            }
+            "python", "python3" -> {
+                if (parts.size < 2) "usage: python FILE.py"
+                else {
+                    val file = File(scriptsDir, parts[1]).canonicalFile
+                    if (file.parentFile == scriptsDir.canonicalFile && file.exists() && file.isFile) {
+                        loadScript(file.name)
+                        runScript()
+                        return
+                    } else "python: file not found"
+                }
+            }
+            "pip" -> when (parts.getOrNull(1)) {
+                "list" -> "Bundled packages:\\nrequests\\nbeautifulsoup4\\npillow\\nnumpy\\nsympy\\npython-dateutil\\n\\nThese are bundled at APK build time."
+                "install" -> "Runtime pip install is not enabled in this build. To add a compatible package, it must be placed in app/requirements.txt and included in a new APK. Native packages such as pygame need Android-specific builds."
+                else -> "usage: pip list | pip install PACKAGE"
+            }
+            "clear" -> { console.text = ""; status.text = "● terminal cleared"; return }
+            else -> "command not found: " + parts[0] + "\\nType help."
+        }
+        console.text = "$ " + command + "\\n" + output
+        status.text = "● command finished"
+        status.setTextColor(green)
     }
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
