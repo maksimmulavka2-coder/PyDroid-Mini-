@@ -46,6 +46,9 @@ class Window:
     def set_title(self, title):
         WindowBridge.setTitle(self._id, str(title))
 
+    def geometry(self, width, height):
+        WindowBridge.resizeWindow(self._id, int(width), int(height))
+
     def close(self):
         WindowBridge.closeWindow(self._id)
 
