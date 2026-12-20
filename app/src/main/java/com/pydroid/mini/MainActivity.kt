@@ -206,7 +206,7 @@ class MainActivity : Activity() {
         }
         status = label("● Готов к запуску", 11f, green, true)
         consoleCard.addView(status)
-        console = label("$ python main.py\nReady. Type help below.", 12f, 0xFF8EE99A.toInt()).apply {
+        console = label("\\$ python main.py\nReady. Type help below.", 12f, 0xFF8EE99A.toInt()).apply {
             typeface = Typeface.MONOSPACE; setPadding(0, dp(7), 0, 0); maxLines = 5
         }
         consoleCard.addView(console)
@@ -218,7 +218,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(8), 0, 0)
         }
-        commandRow.addView(label("$", 16f, green, true).apply {
+        commandRow.addView(label("\\$", 16f, green, true).apply {
             typeface = Typeface.MONOSPACE
             setPadding(dp(4), 0, dp(8), 0)
         })
@@ -327,9 +327,9 @@ class MainActivity : Activity() {
         if (command.isBlank()) return
         val parts = command.split(Regex("\\s+"))
         val output = when (parts[0]) {
-            "help" -> "Commands:\\n  help             show this help\\n  pwd              show working folder\\n  ls               list scripts\\n  cat FILE         read a script\\n  python FILE.py   run a script\\n  pip list         bundled Python packages\\n  pip install NAME package availability"
+            "help" -> "Commands:\\n  help             show this help\n  pwd              show working folder\n  ls               list scripts\n  cat FILE         read a script\n  python FILE.py   run a script\n  pip list         bundled Python packages\n  pip install NAME package availability"
             "pwd" -> scriptsDir.absolutePath
-            "ls" -> scriptsDir.listFiles()?.filter { it.isFile }?.joinToString("\\n") { it.name } ?: "(empty)"
+            "ls" -> scriptsDir.listFiles()?.filter { it.isFile }?.joinToString("\n") { it.name } ?: "(empty)"
             "cat" -> {
                 if (parts.size < 2) "usage: cat FILE"
                 else {
@@ -350,14 +350,14 @@ class MainActivity : Activity() {
                 }
             }
             "pip" -> when (parts.getOrNull(1)) {
-                "list" -> "Bundled packages:\\nrequests\\nbeautifulsoup4\\npillow\\nnumpy\\nsympy\\npython-dateutil\\n\\nThese are bundled at APK build time."
+                "list" -> "Bundled packages:\nrequests\nbeautifulsoup4\npillow\nnumpy\nsympy\npython-dateutil\n\nThese are bundled at APK build time."
                 "install" -> "Runtime pip install is not enabled in this build. To add a compatible package, it must be placed in app/requirements.txt and included in a new APK. Native packages such as pygame need Android-specific builds."
                 else -> "usage: pip list | pip install PACKAGE"
             }
             "clear" -> { console.text = ""; status.text = "● terminal cleared"; return }
             else -> "command not found: " + parts[0] + "\\nType help."
         }
-        console.text = "$ " + command + "\\n" + output
+        console.text = "\\$ " + command + "\n" + output
         status.text = "● command finished"
         status.setTextColor(green)
     }
