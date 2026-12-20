@@ -174,7 +174,9 @@ class MainActivity : Activity() {
             "windows_demo.py" to "import android_window as win\n\nw = win.Window('Моё окно', width=300, height=220)\nw.label('Привет из Python!', id='msg')\nw.entry('Имя', id='name')\nw.button('Поздороваться', lambda: w.set_text('msg', 'Привет, ' + w.get_text('name')), id='hello')\nprint('Мини-окно создано')\n",
             "main.py" to "print('Добро пожаловать в PyDroid Mini')\n"
         )
-        samples.forEach { (name, code) -> val f = File(scriptsDir, name); if (!f.exists()) f.writeText(code) }\n        val eye = File(scriptsDir, "crimson_eye.py")\n        if (!eye.exists()) assets.open("examples/crimson_eye.py").bufferedReader().use { eye.writeText(it.readText()) }
+        samples.forEach { (name, code) -> val f = File(scriptsDir, name); if (!f.exists()) f.writeText(code) }
+        val eye = File(scriptsDir, "crimson_eye.py")
+        if (!eye.exists()) assets.open("examples/crimson_eye.py").bufferedReader().use { eye.writeText(it.readText()) }
     }
 
     private fun loadScript(name: String) {
