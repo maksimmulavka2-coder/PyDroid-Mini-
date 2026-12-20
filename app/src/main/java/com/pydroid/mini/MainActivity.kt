@@ -2,6 +2,9 @@ package com.pydroid.mini
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -28,6 +31,8 @@ class MainActivity : Activity() {
     private lateinit var scriptsDir: File
     private var currentFile = "main.py"
     private var cancelFlag = AtomicBoolean(false)
+    @Volatile private var isRunning = false
+    private lateinit var logFile: File
     private var mouseEnabled = false
     private lateinit var cursorOverlay: CursorOverlay
 
@@ -75,6 +80,7 @@ class MainActivity : Activity() {
         window.navigationBarColor = bg
         window.decorView.systemUiVisibility = 0
         scriptsDir = File(filesDir, "scripts").apply { mkdirs() }
+        logFile = File(filesDir, "crash.log")
         if (!Python.isStarted()) Python.start(AndroidPlatform(this))
         WindowBridge.attach(this)
         seedExamples()
@@ -192,6 +198,10 @@ class MainActivity : Activity() {
         }
         consoleHeader.addView(label("TERMINAL  —  stdout / stderr", 10f, textMuted, true))
         consoleHeader.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val showLog = TextView(this).apply { text = "Лог"; textSize = 11f; setTextColor(accent); setOnClickListener { showFullLog() } }
+        consoleHeader.addView(showLog)
+        val copyLog = TextView(this).apply { text = "Копировать"; textSize = 11f; setTextColor(accent); setOnClickListener { copyLogToClipboard() } }
+        consoleHeader.addView(copyLog)
         val clear = TextView(this).apply {
             text = "Очистить"; textSize = 11f; setTextColor(accent)
             setPadding(dp(8), dp(4), dp(2), dp(4))
