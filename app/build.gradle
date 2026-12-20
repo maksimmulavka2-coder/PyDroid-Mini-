@@ -25,5 +25,13 @@ android {
     }
 }
 
-// Keep the initial APK build independent of pip packages.
-// Python standard library includes urllib, json, pathlib, sqlite3, re, math, etc.
+// Build Android-compatible third-party Python packages into the APK.
+// Chaquopy resolves Android wheels during the GitHub Actions build.
+chaquopy {
+    defaultConfig {
+        buildPython "python3.11"
+        pip {
+            install("-r", "requirements.txt")
+        }
+    }
+}
