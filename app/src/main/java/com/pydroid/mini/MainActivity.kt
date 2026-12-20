@@ -3,6 +3,9 @@ package com.pydroid.mini
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.view.MotionEvent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -25,6 +28,38 @@ class MainActivity : Activity() {
     private lateinit var scriptsDir: File
     private var currentFile = "main.py"
     private var cancelFlag = AtomicBoolean(false)
+    private var mouseEnabled = false
+    private lateinit var cursorOverlay: CursorOverlay
+
+    private inner class CursorOverlay : View(this@MainActivity) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        var cursorX = 100f
+        var cursorY = 160f
+        override fun onDraw(canvas: Canvas) {
+            if (!mouseEnabled) return
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = dp(2).toFloat()
+            paint.color = Color.WHITE
+            canvas.drawCircle(cursorX, cursorY, dp(10).toFloat(), paint)
+            paint.color = accent
+            canvas.drawCircle(cursorX, cursorY, dp(7).toFloat(), paint)
+            paint.style = Paint.Style.FILL
+            canvas.drawCircle(cursorX, cursorY, dp(2).toFloat(), paint)
+            canvas.drawLine(cursorX-dp(15), cursorY, cursorX+dp(15), cursorY, paint)
+            canvas.drawLine(cursorX, cursorY-dp(15), cursorX, cursorY+dp(15), paint)
+        }
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (::cursorOverlay.isInitialized && mouseEnabled) {
+            val pos = IntArray(2)
+            window.decorView.getLocationOnScreen(pos)
+            cursorOverlay.cursorX = ev.rawX - pos[0]
+            cursorOverlay.cursorY = ev.rawY - pos[1]
+            cursorOverlay.invalidate()
+        }
+        return super.dispatchTouchEvent(ev)
+    }
 
     private val bg = Color.rgb(11, 15, 24)
     private val panel = Color.rgb(20, 27, 40)
@@ -79,10 +114,25 @@ class MainActivity : Activity() {
         brandText.addView(label("PYTHON WORKSPACE", 10f, textMuted, true))
         top.addView(brandText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val version = TextView(this).apply {
-            text = "3.11"; textSize = 11f; setTextColor(green)
-            setPadding(dp(10), dp(6), dp(10), dp(6)); background = rounded(0xFF15352F.toInt(), 20)
+            text = "Python 3.11"; textSize = 10f; setTextColor(green)
+            setPadding(dp(9), dp(7), dp(9), dp(7)); background = rounded(0xFF15352F.toInt(), 20)
         }
         top.addView(version)
+        val mouseButton = TextView(this).apply {
+            text = "⌖"; textSize = 20f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); contentDescription = "Виртуальная мышь"
+            setPadding(dp(12), dp(5), dp(12), dp(5)); background = rounded(panel2, 12, accent)
+            setOnClickListener {
+                mouseEnabled = !mouseEnabled
+                text = if (mouseEnabled) "⌖ ON" else "⌖"
+                setTextColor(if (mouseEnabled) green else Color.WHITE)
+                cursorOverlay.invalidate()
+                toast(if (mouseEnabled) "Виртуальный курсор включён" else "Виртуальный курсор выключен")
+            }
+        }
+        val mouseLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38))
+        mouseLp.marginStart = dp(7)
+        top.addView(mouseButton, mouseLp)
         root.addView(top)
 
         val fileRow = LinearLayout(this).apply {
@@ -166,6 +216,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER; setPadding(0, dp(9), 0, 0)
         })
         setContentView(root)
+        cursorOverlay = CursorOverlay()
+        addContentView(cursorOverlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private fun seedExamples() {
