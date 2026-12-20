@@ -66,8 +66,26 @@ object WindowBridge {
         roots[id]?.addView(v); views["$id:$key"]=v
     } }
     @JvmStatic fun addButton(id: Int, key: String, text: String, callback: PyObject?) { activity?.runOnUiThread {
-        val a=activity ?: return@runOnUiThread; val v=Button(a).apply { this.text=text; isAllCaps=false; setOnClickListener { try { callback?.callAttr("__call__") } catch (_: Exception) { Toast.makeText(a, "Ошибка обработчика", Toast.LENGTH_SHORT).show() } } }
-        roots[id]?.addView(v); views["$id:$key"]=v
+        val a=activity ?: return@runOnUiThread
+        val v=Button(a).apply {
+            this.text=text
+            isAllCaps=false
+            isClickable=true
+            isFocusable=true
+            minHeight=dp(48)
+            setOnClickListener {
+                if (callback == null) return@setOnClickListener
+                try {
+                    callback.call()
+                } catch (e: Exception) {
+                    Toast.makeText(a, "Python click error: " + (e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        roots[id]?.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(6)
+        })
+        views["$id:$key"]=v
     } }
     @JvmStatic fun addEntry(id: Int, key: String, hint: String, initial: String) { activity?.runOnUiThread {
         val a=activity ?: return@runOnUiThread; val v=EditText(a).apply { this.hint=hint; setText(initial); textSize=14f; setSingleLine(true) }
